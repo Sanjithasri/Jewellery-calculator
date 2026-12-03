@@ -1,0 +1,15 @@
+{
+  "name": "aurum-jewellery-calculator",
+  "version": "1.0.0",
+  "description": "Live Gold Rate & Jewellery Cost Calculator with Jewellery Master Dataset, Automatic Jewellery ID Lookup, Invoice Generation, and Admin Management",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "dev": "node --env-file-if-exists=.env --watch src/server.js",
+    "trim": "node --env-file=.env scripts/trim-catalog.js",
+    "test": "node --test tests/app.test.js"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

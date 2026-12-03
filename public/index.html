@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurum Atelier — Multi-Category Jewellery Inventory &amp; Cost Calculator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="site-header no-print">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">Au</div>
+          <div>
+            <h1>Aurum Atelier</h1>
+            <p class="brand-subtitle">Live Gold Rate, Multi-Category Jewellery Inventory &amp; Pricing System</p>
+          </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Primary navigation">
+          <button type="button" class="nav-tab active" data-tab="calculator">
+            Calculator &amp; Invoice
+          </button>
+          <button type="button" class="nav-tab" data-tab="catalogue">
+            Browse Jewellery
+          </button>
+          <button type="button" class="nav-tab" data-tab="admin">
+            Admin Dashboard
+            <span id="adminNavBadge" class="nav-badge hidden">Authenticated</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Live Gold Rate Ticker -->
+    <section class="rate-ticker-section no-print" aria-label="Live Gold Rates">
+      <div class="container">
+        <div class="rate-ticker-card">
+          <div class="rate-ticker-header">
+            <div class="rate-status-group">
+              <span id="rateStatusPill" class="status-pill status-loading">Fetching live rates...</span>
+              <span id="rateSourceText" class="rate-meta">Connecting to gold feed</span>
+              <span id="rateUpdatedText" class="rate-meta"></span>
+            </div>
+            <button type="button" id="refreshRatesBtn" class="btn btn-outline btn-sm">
+              Refresh Live Rates
+            </button>
+          </div>
+
+          <div id="rateWarningBanner" class="alert alert-warning hidden" role="status"></div>
+
+          <div class="rate-cards-grid" id="rateCardsGrid">
+            <button type="button" class="rate-card" data-purity="24K">
+              <span class="rate-purity">24K <small>999 Pure</small></span>
+              <strong class="rate-value" id="rateValue24K">--</strong>
+              <span class="rate-sub" id="rate10g24K">-- / 10g</span>
+            </button>
+            <button type="button" class="rate-card" data-purity="22K">
+              <span class="rate-purity">22K <small>916 Standard</small></span>
+              <strong class="rate-value" id="rateValue22K">--</strong>
+              <span class="rate-sub" id="rate10g22K">-- / 10g</span>
+            </button>
+            <button type="button" class="rate-card" data-purity="21K">
+              <span class="rate-purity">21K <small>875</small></span>
+              <strong class="rate-value" id="rateValue21K">--</strong>
+              <span class="rate-sub" id="rate10g21K">-- / 10g</span>
+            </button>
+            <button type="button" class="rate-card" data-purity="18K">
+              <span class="rate-purity">18K <small>750</small></span>
+              <strong class="rate-value" id="rateValue18K">--</strong>
+              <span class="rate-sub" id="rate10g18K">-- / 10g</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="container main-content no-print">
+      <!-- TAB 1: CALCULATOR & INVOICE -->
+      <section id="tab-calculator" class="tab-panel active">
+        <!-- Jewellery ID Search Bar -->
+        <div class="card lookup-card">
+          <div class="card-header-row">
+            <div>
+              <h2>Automatic Jewellery ID Lookup</h2>
+              <p class="muted-text">
+                Enter any Jewellery ID (e.g. <strong>NCK005</strong>, <strong>BNG012</strong>, <strong>RNG003</strong>) or search by design name across all 12 categories.
+              </p>
+            </div>
+            <div class="header-actions-group">
+              <button type="button" id="openBrowseShortcutBtn" class="btn btn-outline btn-sm">
+                Browse Catalogue
+              </button>
+              <button type="button" id="clearSelectionBtn" class="btn btn-ghost btn-sm hidden">
+                Clear Selection
+              </button>
+            </div>
+          </div>
+
+          <form id="jewellerySearchForm" class="lookup-form" autocomplete="off">
+            <div class="autocomplete-wrap">
+              <label for="jewelleryIdInput" class="sr-only">Enter Jewellery ID</label>
+              <input
+                type="text"
+                id="jewelleryIdInput"
+                class="input-lg"
+                placeholder="Enter Jewellery ID (e.g., NCK005, BNG012, RNG003 or Kasu Mala)"
+                aria-autocomplete="list"
+                aria-controls="autocompleteList"
+              />
+              <ul id="autocompleteList" class="autocomplete-list hidden" role="listbox"></ul>
+            </div>
+            <button type="submit" id="searchJewelleryBtn" class="btn btn-primary btn-lg">
+              Search
+            </button>
+          </form>
+
+          <div id="lookupFeedback" class="alert hidden" role="alert"></div>
+
+          <!-- Selected Jewellery Details Card with Product Image -->
+          <div id="selectedProductCard" class="selected-product-card hidden">
+            <div class="selected-product-layout">
+              <button type="button" id="selectedImagePreviewBtn" class="selected-thumb-btn" title="Preview full image">
+                <img id="selectedProductImg" src="" alt="Selected jewellery design" />
+                <span id="selectedImageSourceBadge" class="img-source-pill">No photo</span>
+              </button>
+
+              <div class="selected-product-info">
+                <div class="selected-product-top">
+                  <div>
+                    <div class="selected-badges">
+                      <span id="selectedCodeBadge" class="code-badge">NCK005</span>
+                      <span id="selectedCategoryBadge" class="category-badge">Necklaces</span>
+                      <span id="selectedSubcategoryBadge" class="subcategory-badge">Temple Necklace</span>
+                      <span id="selectedPurityBadge" class="purity-badge">22K</span>
+                    </div>
+                    <h3 id="selectedProductName">Gold Necklace</h3>
+                    <p id="selectedProductDescription" class="muted-text"></p>
+                  </div>
+                  <div class="selected-actions">
+                    <button type="button" id="resetDefaultsBtn" class="btn btn-outline btn-sm hidden">
+                      Reset to Product Defaults
+                    </button>
+                  </div>
+                </div>
+
+                <div class="selected-specs-grid">
+                  <div class="spec-item">
+                    <span>Making Charge</span>
+                    <strong id="specMakingCharge">--</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Wastage %</span>
+                    <strong id="specWastage">--</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Tax (GST) %</span>
+                    <strong id="specTax">--</strong>
+                  </div>
+                  <div class="spec-item">
+                    <span>Stone / Addl. Charges</span>
+                    <strong id="specExtraCharges">--</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calculator Grid -->
+        <div class="calculator-layout">
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h2>Jewellery Cost Parameters</h2>
+                <p class="muted-text">
+                  Enter gold weight and review auto-populated design pricing or adjust manually.
+                </p>
+              </div>
+              <button type="button" id="resetCalculatorBtn" class="btn btn-ghost btn-sm">
+                Reset Form
+              </button>
+            </div>
+
+            <form id="calculatorForm" class="calc-form" novalidate>
+              <div class="form-grid">
+                <div class="form-group full-width">
+                  <div class="label-row">
+                    <label for="calcItemName">Ornament / Design Name</label>
+                    <span id="badge-itemName" class="provenance-badge provenance-manual">Custom</span>
+                  </div>
+                  <input
+                    type="text"
+                    id="calcItemName"
+                    placeholder="e.g. Custom 22K Gold Ornament"
+                    value="Custom Gold Ornament"
+                  />
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcWeight">Gold Weight (grams) <span class="req">*</span></label>
+                    <span class="provenance-badge provenance-user">User Input</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="calcWeight"
+                    min="0.01"
+                    step="0.01"
+                    value="10"
+                    placeholder="Enter weight in grams"
+                    required
+                  />
+                  <small class="field-error hidden" id="err-calcWeight"></small>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcPurity">Gold Purity</label>
+                    <span id="badge-purity" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <select id="calcPurity">
+                    <option value="24K">24K (99.9% Pure)</option>
+                    <option value="22K" selected>22K (91.6% Hallmarked)</option>
+                    <option value="21K">21K (87.5%)</option>
+                    <option value="18K">18K (75.0%)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcGoldRate">Gold Rate (₹ / gram)</label>
+                    <span id="badge-goldRate" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <div class="input-with-action">
+                    <input
+                      type="number"
+                      id="calcGoldRate"
+                      min="0"
+                      step="0.01"
+                      placeholder="Auto from live feed"
+                      required
+                    />
+                    <button
+                      type="button"
+                      id="applyLiveRateBtn"
+                      class="btn btn-outline btn-xs hidden"
+                      title="Apply live rate for selected purity"
+                    >
+                      Use Live Rate
+                    </button>
+                  </div>
+                  <small class="field-error hidden" id="err-calcGoldRate"></small>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcMakingCharge">Making Charge (₹)</label>
+                    <span id="badge-makingCharge" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="calcMakingCharge"
+                    min="0"
+                    step="0.01"
+                    value="450"
+                    required
+                  />
+                  <small class="field-error hidden" id="err-calcMakingCharge"></small>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcMakingType">Making Charge Type</label>
+                    <span id="badge-makingType" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <select id="calcMakingType">
+                    <option value="per_gram">Per Gram (₹/g)</option>
+                    <option value="fixed">Fixed Flat Fee (₹)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcWastage">Wastage (%)</label>
+                    <span id="badge-wastage" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="calcWastage"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="5"
+                    required
+                  />
+                  <small class="field-error hidden" id="err-calcWastage"></small>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcTax">Tax / GST (%)</label>
+                    <span id="badge-tax" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="calcTax"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value="3"
+                    required
+                  />
+                  <small class="field-error hidden" id="err-calcTax"></small>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcStoneCharge">Stone Charge (₹, optional)</label>
+                    <span id="badge-stoneCharge" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="calcStoneCharge"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                  />
+                  <small class="field-error hidden" id="err-calcStoneCharge"></small>
+                </div>
+
+                <div class="form-group">
+                  <div class="label-row">
+                    <label for="calcAdditionalCharge">Additional Charges (₹, optional)</label>
+                    <span id="badge-additionalCharge" class="provenance-badge provenance-auto">Auto-populated</span>
+                  </div>
+                  <input
+                    type="number"
+                    id="calcAdditionalCharge"
+                    min="0"
+                    step="0.01"
+                    value="0"
+                  />
+                  <small class="field-error hidden" id="err-calcAdditionalCharge"></small>
+                </div>
+              </div>
+
+              <div class="divider-section">
+                <h3>Customer Details (Optional for Invoice)</h3>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="customerName">Customer Name</label>
+                    <input type="text" id="customerName" placeholder="e.g. Aarav Sharma" />
+                  </div>
+                  <div class="form-group">
+                    <label for="customerPhone">Phone / Contact</label>
+                    <input type="text" id="customerPhone" placeholder="e.g. +91 98765 43210" />
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Right: Live Cost Breakdown -->
+          <div class="card summary-card">
+            <div class="summary-header">
+              <h2>Cost Breakdown</h2>
+              <span id="summaryContextPill" class="context-pill">Manual Calculation</span>
+            </div>
+
+            <div id="calcValidationBanner" class="alert alert-danger hidden" role="alert"></div>
+
+            <dl class="breakdown-list">
+              <div class="breakdown-row">
+                <dt>
+                  Gold Amount
+                  <small id="formulaGoldMeta">--</small>
+                </dt>
+                <dd id="outGoldAmount">₹0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt>
+                  Making Charge Amount
+                  <small id="formulaMakingMeta">--</small>
+                </dt>
+                <dd id="outMakingAmount">₹0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt>
+                  Wastage Amount
+                  <small id="formulaWastageMeta">--</small>
+                </dt>
+                <dd id="outWastageAmount">₹0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt>Stone Charge</dt>
+                <dd id="outStoneAmount">₹0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt>Additional Charges</dt>
+                <dd id="outAdditionalAmount">₹0.00</dd>
+              </div>
+              <div class="breakdown-row breakdown-subtotal">
+                <dt>Subtotal</dt>
+                <dd id="outSubtotal">₹0.00</dd>
+              </div>
+              <div class="breakdown-row">
+                <dt>
+                  Tax / GST Amount
+                  <small id="formulaTaxMeta">--</small>
+                </dt>
+                <dd id="outTaxAmount">₹0.00</dd>
+              </div>
+            </dl>
+
+            <div class="grand-total-box">
+              <span>Final Jewellery Cost</span>
+              <strong id="outFinalCost">₹0.00</strong>
+            </div>
+
+            <div class="summary-actions">
+              <button type="button" id="generateInvoiceBtn" class="btn btn-primary btn-lg btn-block">
+                Generate &amp; Save Tax Invoice
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: BROWSE JEWELLERY CATALOGUE -->
+      <section id="tab-catalogue" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-header-row">
+            <div>
+              <h2>Browse Jewellery Catalogue</h2>
+              <p class="muted-text">
+                Explore individual designs across all jewellery categories. Uploaded shop photos are shown first; designs without a photo show a plain placeholder until you upload one in the Admin Dashboard.
+              </p>
+            </div>
+            <div>
+              <div id="catalogueResultCount" class="context-pill">Loading...</div>
+              <div id="catalogueImageStatus" class="muted-text image-load-status" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <!-- Category-wise Navigation Pills -->
+          <div id="categoryNavBar" class="category-pills-bar" role="tablist" aria-label="Jewellery categories"></div>
+
+          <!-- Filters Bar -->
+          <div class="catalogue-filters-bar">
+            <input
+              type="search"
+              id="catalogueSearchInput"
+              placeholder="Search by Jewellery ID (e.g. NCK005) or design name..."
+            />
+            <select id="catalogueCategorySelect" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+            </select>
+            <select id="catalogueSubcategorySelect" aria-label="Filter by subcategory">
+              <option value="all">All Styles / Subcategories</option>
+            </select>
+            <select id="cataloguePuritySelect" aria-label="Filter by purity">
+              <option value="all">All Purities</option>
+              <option value="24K">24K</option>
+              <option value="22K">22K</option>
+              <option value="21K">21K</option>
+              <option value="18K">18K</option>
+            </select>
+          </div>
+
+          <div id="catalogueGrid" class="catalogue-grid"></div>
+
+          <!-- Pagination -->
+          <div id="cataloguePagination" class="pagination-bar"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: ADMIN DASHBOARD -->
+      <section id="tab-admin" class="tab-panel hidden">
+        <div id="adminLoginView" class="card admin-login-card">
+          <div class="admin-login-header">
+            <div class="brand-mark small">Au</div>
+            <div>
+              <h2>Administrator Authentication</h2>
+              <p class="muted-text">
+                Sign in to manage categories, individual jewellery designs, product images, CSV/Excel imports, and billing records.
+              </p>
+            </div>
+          </div>
+
+          <form id="adminLoginForm" class="login-form">
+            <div class="form-group">
+              <label for="adminUsername">Username</label>
+              <input type="text" id="adminUsername" required autocomplete="username" placeholder="Enter admin username" />
+            </div>
+            <div class="form-group">
+              <label for="adminPassword">Password</label>
+              <input type="password" id="adminPassword" required autocomplete="current-password" placeholder="Enter admin password" />
+            </div>
+            <div id="adminLoginError" class="alert alert-danger hidden" role="alert"></div>
+            <button type="submit" id="adminLoginSubmitBtn" class="btn btn-primary btn-lg">
+              Sign In to Admin Dashboard
+            </button>
+          </form>
+        </div>
+
+        <div id="adminDashboardView" class="hidden">
+          <div class="admin-topbar card">
+            <div>
+              <h2>Jewellery Inventory &amp; Pricing Admin</h2>
+              <p class="muted-text">
+                Signed in as <strong id="adminUserDisplay">admin</strong> • Storage Engine: <strong id="adminDbModeBadge">sqlite</strong>
+              </p>
+            </div>
+            <div class="admin-topbar-actions">
+              <button type="button" id="addJewelleryBtn" class="btn btn-primary">
+                + Add Design
+              </button>
+              <button type="button" id="adminLogoutBtn" class="btn btn-outline">
+                Logout
+              </button>
+            </div>
+          </div>
+
+          <!-- Admin KPI Stats -->
+          <div class="admin-stats-grid">
+            <div class="stat-card">
+              <span>Total Designs</span>
+              <strong id="statTotalCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Active / Inactive</span>
+              <strong id="statActiveInactive">0 / 0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Categories</span>
+              <strong id="statCategoriesCount">0</strong>
+            </div>
+            <div class="stat-card">
+              <span>Saved Bills</span>
+              <strong id="statBillsCount">0</strong>
+            </div>
+          </div>
+
+          <!-- Admin Sub-Navigation -->
+          <div class="admin-subtabs">
+            <button type="button" class="subtab-btn active" data-subtab="inventory">
+              Designs Inventory
+            </button>
+            <button type="button" class="subtab-btn" data-subtab="auto-images">
+              Auto Fetch Images
+            </button>
+            <button type="button" class="subtab-btn" data-subtab="categories">
+              Categories &amp; ID Prefixes
+            </button>
+            <button type="button" class="subtab-btn" data-subtab="import-export">
+              CSV / Excel Import &amp; Export
+            </button>
+            <button type="button" class="subtab-btn" data-subtab="billing">
+              Billing Records
+            </button>
+          </div>
+
+          <div id="adminFeedbackBanner" class="alert hidden" role="status"></div>
+
+          <!-- SUBTAB 1: DESIGNS INVENTORY -->
+          <div id="subtab-inventory" class="admin-subpanel card">
+            <div class="admin-filters-4">
+              <input
+                type="search"
+                id="adminSearchInput"
+                placeholder="Search ID, name, or style..."
+              />
+              <select id="adminCategoryFilter" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="adminStatusFilter" aria-label="Filter by status">
+                <option value="all">All Statuses</option>
+                <option value="active">Active Only</option>
+                <option value="inactive">Inactive Only</option>
+              </select>
+              <select id="adminPurityFilter" aria-label="Filter by purity">
+                <option value="all">All Purities</option>
+                <option value="24K">24K</option>
+                <option value="22K">22K</option>
+                <option value="21K">21K</option>
+                <option value="18K">18K</option>
+              </select>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Jewellery ID</th>
+                    <th>Design Name &amp; Category</th>
+                    <th>Purity</th>
+                    <th>Making Charge</th>
+                    <th>Wastage</th>
+                    <th>Tax</th>
+                    <th>Stone / Addl.</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="adminPagination" class="pagination-bar"></div>
+          </div>
+
+          <!-- SUBTAB 2: CATEGORIES MANAGEMENT -->
+          <div id="subtab-categories" class="admin-subpanel card hidden">
+            <div class="card-header-row">
+              <div>
+                <h3>Jewellery Categories</h3>
+                <p class="muted-text">Each category defines a unique sequential Jewellery ID prefix (e.g. NCK, CHN, BNG).</p>
+              </div>
+            </div>
+
+            <form id="addCategoryForm" class="inline-category-form">
+              <input type="text" id="newCatName" placeholder="Category Name (e.g. Tiara)" required />
+              <input type="text" id="newCatPrefix" placeholder="ID Prefix (e.g. TIR)" maxlength="6" required />
+              <input type="text" id="newCatDesc" placeholder="Short description (optional)" />
+              <button type="submit" class="btn btn-primary">Add Category</button>
+            </form>
+
+            <div class="table-responsive" style="margin-top:16px;">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Category Name</th>
+                    <th>ID Prefix</th>
+                    <th>Total Designs</th>
+                    <th>Active Designs</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody id="adminCategoriesBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUBTAB 3: CSV / EXCEL IMPORT & EXPORT -->
+          <div id="subtab-import-export" class="admin-subpanel card hidden">
+            <h3>Dataset Import &amp; Export (CSV / Excel)</h3>
+            <p class="muted-text">
+              Export all designs with their individual pricing configurations or upload a CSV / Excel SpreadsheetML (.xls) file to batch-create or update records.
+            </p>
+
+            <div class="io-grid">
+              <div class="io-box">
+                <h4>Export Master Dataset</h4>
+                <p class="muted-text">Download every individual design across all categories.</p>
+                <div class="io-actions">
+                  <button type="button" id="exportCsvBtn" class="btn btn-outline">
+                    Download CSV (.csv)
+                  </button>
+                  <button type="button" id="exportExcelBtn" class="btn btn-primary">
+                    Download Excel (.xls)
+                  </button>
+                </div>
+              </div>
+
+              <div class="io-box">
+                <h4>Import Dataset File</h4>
+                <p class="muted-text">Select a `.csv` or Excel `.xls` (XML) file matching the exported columns.</p>
+                <div class="io-actions">
+                  <input type="file" id="importFileInput" accept=".csv,.xls,.xml,text/csv" />
+                  <button type="button" id="runImportBtn" class="btn btn-primary">
+                    Import Dataset
+                  </button>
+                </div>
+                <div id="importResultBox" class="alert hidden"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- SUBTAB 4: BILLING RECORDS -->
+          <div id="subtab-billing" class="admin-subpanel card hidden">
+            <div class="card-header-row">
+              <div>
+                <h3>Persisted Billing &amp; Estimate Records</h3>
+                <p class="muted-text">Invoices generated from the Jewellery Cost Calculator are saved automatically.</p>
+              </div>
+              <button type="button" id="refreshBillingBtn" class="btn btn-outline btn-sm">Refresh</button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Invoice #</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Jewellery ID &amp; Design</th>
+                    <th>Weight</th>
+                    <th>Subtotal</th>
+                    <th>Tax</th>
+                    <th>Final Cost</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBillingBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- SUBTAB 5: AUTO FETCH IMAGES -->
+          <div id="subtab-auto-images" class="admin-subpanel card hidden">
+            <div class="card-header-row">
+              <div>
+                <h3>Auto Fetch Images — Authorized Product Photo Sourcing</h3>
+                <p class="muted-text">
+                  Automatically search authorized providers using each design's name, category, and style, review multiple candidates, and import verified unique photographs into storage.
+                </p>
+              </div>
+              <div id="imgStatusCountsBar" class="img-status-pills">
+                <span class="img-stat-chip status-available">Available: <strong id="imgStatAvailable">0</strong></span>
+                <span class="img-stat-chip status-missing">Missing: <strong id="imgStatMissing">0</strong></span>
+                <span class="img-stat-chip status-failed">Failed: <strong id="imgStatFailed">0</strong></span>
+              </div>
+            </div>
+
+            <div id="activeImageProvidersBar" class="providers-banner"></div>
+
+            <!-- Bulk Auto-Fetch Toolbar -->
+            <div class="bulk-fetch-panel">
+              <div class="bulk-fetch-controls">
+                <select id="bulkFetchCategory" aria-label="Bulk fetch category">
+                  <option value="all">All Categories</option>
+                </select>
+                <select id="bulkFetchScope" aria-label="Bulk fetch scope">
+                  <option value="missing_or_failed">Missing &amp; Failed Designs</option>
+                  <option value="missing">Missing Designs Only</option>
+                  <option value="failed">Failed Designs Only</option>
+                </select>
+                <select id="bulkFetchBatchLimit" aria-label="Bulk fetch batch size">
+                  <option value="5">Batch of 5 Designs</option>
+                  <option value="10" selected>Batch of 10 Designs</option>
+                  <option value="25">Batch of 25 Designs</option>
+                </select>
+                <button type="button" id="startBulkFetchBtn" class="btn btn-primary">
+                  Bulk Auto-Fetch Images
+                </button>
+                <button type="button" id="stopBulkFetchBtn" class="btn btn-danger hidden">
+                  Stop
+                </button>
+              </div>
+              <div id="bulkFetchProgressWrap" class="bulk-progress-wrap hidden">
+                <div class="bulk-progress-track">
+                  <div id="bulkFetchProgressBar" class="bulk-progress-fill" style="width:0%"></div>
+                </div>
+                <small id="bulkFetchProgressText" class="muted-text"></small>
+              </div>
+            </div>
+
+            <!-- Per-Product Image Queue Filters -->
+            <div class="admin-filters-4" style="margin-top:16px;">
+              <input type="search" id="autoImgSearchInput" placeholder="Search ID or design name..." />
+              <select id="autoImgCategoryFilter" aria-label="Filter by category">
+                <option value="all">All Categories</option>
+              </select>
+              <select id="autoImgStatusFilter" aria-label="Filter by image status">
+                <option value="all">All Image Statuses</option>
+                <option value="missing">Missing Only</option>
+                <option value="available">Available Only</option>
+                <option value="failed">Failed Only</option>
+              </select>
+              <button type="button" id="refreshAutoImgListBtn" class="btn btn-outline">
+                Refresh List
+              </button>
+            </div>
+
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Preview</th>
+                    <th>Jewellery ID &amp; Design</th>
+                    <th>Image Status &amp; License</th>
+                    <th>Search Query (Editable)</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="autoImgTableBody"></tbody>
+              </table>
+            </div>
+
+            <div id="autoImgPagination" class="pagination-bar"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODAL: MULTIPLE IMAGE CANDIDATES SELECTOR -->
+    <div id="imageCandidatesModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="candidatesModalTitle">
+      <div class="modal-card modal-xl">
+        <div class="modal-header">
+          <div>
+            <h3 id="candidatesModalTitle">Select Product Photograph</h3>
+            <p id="candidatesModalSubtitle" class="muted-text"></p>
+          </div>
+          <button type="button" id="closeCandidatesModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="candidates-search-bar">
+            <input type="text" id="candidatesQueryInput" placeholder="Enter image search query..." />
+            <button type="button" id="retryCandidatesSearchBtn" class="btn btn-primary">
+              Retry Search
+            </button>
+            <label class="btn btn-outline file-upload-label">
+              Manual Upload
+              <input type="file" id="candidatesManualUploadInput" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+            </label>
+          </div>
+
+          <div id="candidatesFeedback" class="alert hidden" role="status"></div>
+          <div id="candidatesGrid" class="candidates-grid"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="closeCandidatesFooterBtn" class="btn btn-ghost">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: ADD / EDIT DESIGN (with Image Upload & Preview) -->
+    <div id="productModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
+      <div class="modal-card modal-lg">
+        <div class="modal-header">
+          <h3 id="productModalTitle">Add New Jewellery Design</h3>
+          <button type="button" id="closeProductModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+        </div>
+
+        <form id="productForm" class="modal-body" novalidate>
+          <input type="hidden" id="prodDbId" />
+          <input type="hidden" id="prodImageUrl" />
+          <input type="hidden" id="prodImageSource" value="illustrative" />
+
+          <!-- Image Preview & Upload Row -->
+          <div class="modal-image-section">
+            <div class="modal-image-preview">
+              <img id="prodImagePreview" src="/api/images/designs/NCK001.svg" alt="Design preview" />
+            </div>
+            <div class="modal-image-controls">
+              <strong id="prodImageStatusLabel">Illustrative Design Render</strong>
+              <p class="muted-text">
+                Upload an actual product photograph (PNG, JPEG, or WebP up to 5 MB). When Supabase Storage is configured, photos are stored in your Supabase bucket; otherwise they are stored locally.
+              </p>
+              <div class="image-btn-row">
+                <label class="btn btn-outline btn-sm file-upload-label">
+                  Upload / Replace Photo
+                  <input type="file" id="prodImageFileInput" accept="image/png,image/jpeg,image/webp" class="sr-only" />
+                </label>
+                <button type="button" id="revertIllustrativeBtn" class="btn btn-ghost btn-sm">
+                  Use Illustrative Render
+                </button>
+              </div>
+              <small id="uploadImageStatus" class="muted-text"></small>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="prodCategory">Category <span class="req">*</span></label>
+              <select id="prodCategory" required></select>
+            </div>
+
+            <div class="form-group">
+              <label for="prodSubcategory">Subcategory / Style</label>
+              <input type="text" id="prodSubcategory" placeholder="e.g. Temple Necklace, Jhumka" />
+            </div>
+
+            <div class="form-group">
+              <label for="prodCode">Jewellery ID <span class="req">*</span></label>
+              <div class="input-with-action">
+                <input type="text" id="prodCode" placeholder="e.g. NCK041" required />
+                <button type="button" id="autoGenIdBtn" class="btn btn-outline btn-xs">
+                  Auto-Generate
+                </button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="prodName">Jewellery Name <span class="req">*</span></label>
+              <input type="text" id="prodName" placeholder="e.g. Mayuri Temple Haram" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prodPurity">Gold Purity <span class="req">*</span></label>
+              <select id="prodPurity" required>
+                <option value="24K">24K</option>
+                <option value="22K" selected>22K</option>
+                <option value="21K">21K</option>
+                <option value="18K">18K</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="prodMakingCharge">Making Charge (₹) <span class="req">*</span></label>
+              <input type="number" id="prodMakingCharge" min="0" step="0.01" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prodMakingType">Making Charge Type <span class="req">*</span></label>
+              <select id="prodMakingType" required>
+                <option value="per_gram">Per Gram (₹/g)</option>
+                <option value="fixed">Fixed (₹)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="prodWastage">Wastage Percentage (%) <span class="req">*</span></label>
+              <input type="number" id="prodWastage" min="0" max="100" step="0.01" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prodTax">Tax Percentage (%) <span class="req">*</span></label>
+              <input type="number" id="prodTax" min="0" max="100" step="0.01" value="3" required />
+            </div>
+
+            <div class="form-group">
+              <label for="prodStoneCharge">Stone Charge (₹)</label>
+              <input type="number" id="prodStoneCharge" min="0" step="0.01" value="0" />
+            </div>
+
+            <div class="form-group">
+              <label for="prodAdditionalCharge">Additional Charges (₹)</label>
+              <input type="number" id="prodAdditionalCharge" min="0" step="0.01" value="0" />
+            </div>
+
+            <div class="form-group full-width">
+              <label for="prodDescription">Product Description</label>
+              <textarea id="prodDescription" rows="2" placeholder="Craftsmanship, finish, or stone details..."></textarea>
+            </div>
+
+            <div class="form-group full-width">
+              <label class="checkbox-label">
+                <input type="checkbox" id="prodIsActive" checked />
+                <span>Product Active (visible in Browse Catalogue and calculator lookups)</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="productFormError" class="alert alert-danger hidden" role="alert"></div>
+
+          <div class="modal-footer">
+            <button type="button" id="cancelProductModalBtn" class="btn btn-ghost">Cancel</button>
+            <button type="submit" id="saveProductBtn" class="btn btn-primary">Save Design</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- MODAL: IMAGE PREVIEW LIGHTBOX -->
+    <div id="lightboxModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+      <div class="modal-card modal-md">
+        <div class="modal-header">
+          <h3 id="lightboxTitle">Design Preview</h3>
+          <button type="button" id="closeLightboxBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="modal-body lightbox-body">
+          <img id="lightboxImg" src="" alt="Jewellery design preview" />
+          <div class="lightbox-meta">
+            <span id="lightboxCode" class="code-badge"></span>
+            <span id="lightboxCategory" class="category-badge"></span>
+            <span id="lightboxSource" class="img-source-pill"></span>
+          </div>
+          <p id="lightboxCredit" class="muted-text photo-credit"></p>
+          <p id="lightboxDesc" class="muted-text"></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="lightboxCloseFooterBtn" class="btn btn-ghost">Close</button>
+          <button type="button" id="lightboxSelectBtn" class="btn btn-primary hidden">Select Design in Calculator</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: DELETE CONFIRMATION -->
+    <div id="deleteModalBackdrop" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+      <div class="modal-card modal-sm">
+        <div class="modal-header">
+          <h3 id="deleteModalTitle">Confirm Deletion</h3>
+          <button type="button" id="closeDeleteModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p>Are you sure you want to permanently delete <strong id="deleteTargetLabel"></strong>?</p>
+          <p class="muted-text">This action cannot be undone. Consider deactivating the design instead to preserve billing references.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" id="cancelDeleteBtn" class="btn btn-ghost">Cancel</button>
+          <button type="button" id="confirmDeleteBtn" class="btn btn-danger">Delete Design</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: INVOICE PREVIEW (Printable) -->
+    <div id="invoiceModalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="invoiceModalTitle">
+      <div class="modal-card modal-lg">
+        <div class="modal-header no-print">
+          <h3 id="invoiceModalTitle">Jewellery Tax Invoice / Estimate</h3>
+          <button type="button" id="closeInvoiceModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+        </div>
+
+        <div id="invoicePrintableArea" class="invoice-sheet">
+          <div class="invoice-top">
+            <div>
+              <div class="invoice-brand">AURUM ATELIER JEWELLERS</div>
+              <p class="muted-text">BIS Hallmarked Fine Gold &amp; Certified Craftsmanship</p>
+            </div>
+            <div class="invoice-meta">
+              <div><strong>Invoice No:</strong> <span id="invNumber">--</span></div>
+              <div><strong>Date:</strong> <span id="invDate">--</span></div>
+            </div>
+          </div>
+
+          <div class="invoice-parties">
+            <div>
+              <span class="invoice-label">Billed To</span>
+              <strong id="invCustomerName">Walk-in Customer</strong>
+              <div id="invCustomerPhone" class="muted-text"></div>
+            </div>
+            <div>
+              <span class="invoice-label">Product Reference</span>
+              <strong id="invProductTitle">--</strong>
+              <div id="invProductMeta" class="muted-text"></div>
+            </div>
+          </div>
+
+          <table class="invoice-table">
+            <thead>
+              <tr>
+                <th>Particulars</th>
+                <th>Details / Rate</th>
+                <th class="text-right">Amount (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="invLineItems"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="2"><strong>Subtotal</strong></td>
+                <td class="text-right"><strong id="invSubtotal">₹0.00</strong></td>
+              </tr>
+              <tr>
+                <td colspan="2" id="invTaxLabel">GST / Tax</td>
+                <td class="text-right" id="invTaxAmount">₹0.00</td>
+              </tr>
+              <tr class="invoice-grand-row">
+                <td colspan="2"><strong>Grand Total</strong></td>
+                <td class="text-right"><strong id="invGrandTotal">₹0.00</strong></td>
+              </tr>
+            </tfoot>
+          </table>
+
+          <div class="invoice-footer-note">
+            Generated by Aurum Atelier Pricing System • Live Rate Reference: <span id="invRateSource">--</span>
+          </div>
+        </div>
+
+        <div class="modal-footer no-print">
+          <button type="button" id="downloadInvoiceBtn" class="btn btn-outline">Download HTML</button>
+          <button type="button" id="printInvoiceBtn" class="btn btn-primary">Print / Save PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
